@@ -1,108 +1,181 @@
 <!doctype html>
-<html lang="ru">
+<html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#162447">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#142447">
 <title>СУПЕР МАРІКА</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#162447;font-family:system-ui,Arial;color:#fff;touch-action:none}
-#game{display:block;width:100vw;height:100dvh;background:linear-gradient(#75d7ff 0 68%,#6ecb68 68%);image-rendering:pixelated}
-#hud{position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:8px;z-index:2;font-weight:800;text-shadow:2px 2px #27304f;font-size:14px;pointer-events:none}
-.pill{background:#162447cc;border:2px solid #fff8;border-radius:12px;padding:6px 9px}
-#message{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#08152bcc;z-index:4;padding:20px}
-.panel{max-width:440px;width:100%;background:#21345f;border:3px solid #fff;border-radius:20px;padding:22px;text-align:center;box-shadow:0 8px 0 #101a36}
-h1{margin:0 0 8px;color:#ffe66d;font-size:clamp(27px,7vw,42px)}p{line-height:1.4}
-button{border:0;border-radius:14px;padding:13px 20px;background:#ffcc42;color:#192344;font-weight:900;font-size:17px}
-#controls{position:fixed;bottom:14px;left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;z-index:3;pointer-events:none}
-.pad{display:flex;gap:12px}.ctrl{pointer-events:auto;width:66px;height:66px;border-radius:18px;background:#17264dcc;color:white;border:2px solid #ffffff99;font-size:27px;touch-action:none;user-select:none}
-#jump{width:82px;height:82px;border-radius:50%;background:#e65a55}
-@media(min-width:800px){#controls{max-width:700px;margin:auto}}
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#142447;font-family:system-ui,Arial,sans-serif;touch-action:none;user-select:none}
+#game{display:block;width:100vw;height:100dvh;background:#79d8ff}
+#hud{position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;z-index:2;font-weight:900;text-shadow:1px 2px 2px #17213c;font-size:clamp(11px,2.7vw,15px);pointer-events:none}
+.pill{background:#142447d9;border:2px solid #ffffff8c;border-radius:14px;padding:7px 10px;box-shadow:0 3px 0 #0b1731}
+#message{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#07152bdc,#15274edb);z-index:5;padding:20px}
+.panel{max-width:460px;width:100%;background:linear-gradient(160deg,#29477c,#182b52);border:3px solid #fff;border-radius:24px;padding:22px;text-align:center;box-shadow:0 9px 0 #0b1731,0 18px 40px #0008}
+h1{margin:0 0 8px;color:#ffe66d;font-size:clamp(28px,8vw,44px);line-height:1.05;text-shadow:0 3px #9d552c,2px 4px #101a35}
+p{line-height:1.45;margin:10px 0 17px;color:#f3f7ff}
+button{border:0;border-radius:15px;padding:14px 22px;background:linear-gradient(#ffe477,#ffb92e);color:#192344;font-weight:1000;font-size:17px;box-shadow:0 5px 0 #bd7620}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #bd7620}
+#controls{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;padding:0 16px;z-index:3;pointer-events:none}
+.pad{display:flex;gap:10px}.ctrl{pointer-events:auto;width:clamp(58px,15vw,72px);height:clamp(58px,15vw,72px);border-radius:20px;background:#17294ddd;color:white;border:2px solid #ffffffa8;font-size:27px;touch-action:none;user-select:none;box-shadow:0 5px 0 #09152c;padding:0}
+#jump{width:clamp(72px,18vw,88px);height:clamp(72px,18vw,88px);border-radius:50%;background:linear-gradient(#ff8175,#d93650);font-size:31px}
+@media(min-width:800px){#controls{max-width:760px;margin:auto}.ctrl{opacity:.88}}
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
+<canvas id="game" aria-label="Гра Супер Маріка"></canvas>
 <div id="hud">
  <div class="pill">❤️ <span id="lives">3</span>　🪙 <span id="coins">0</span></div>
- <div class="pill">Уровень <span id="level">1</span>/5</div>
+ <div class="pill">РІВЕНЬ <span id="level">1</span>/5</div>
  <div class="pill">🍄 <span id="mushrooms">0</span></div>
 </div>
 <div id="controls">
- <div class="pad"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div>
- <button class="ctrl" id="jump">⬆</button>
+ <div class="pad"><button class="ctrl" id="left" aria-label="Ліворуч">◀</button><button class="ctrl" id="right" aria-label="Праворуч">▶</button></div>
+ <button class="ctrl" id="jump" aria-label="Стрибок">⬆</button>
 </div>
-<div id="message"><div class="panel"><h1>СУПЕР МАРІКА</h1><p>Собирай монеты и грибы, обходи врагов и доберись до замка. Спаси Ваську!</p><p>Управление: ◀ ▶ и ⬆. На компьютере также работают стрелки и пробел.</p><button id="start">НАЧАТЬ ИГРУ</button></div></div>
+<div id="message"><div class="panel"><h1>СУПЕР МАРІКА</h1><p>Пригоди починаються! Збирай монети й чарівні гриби, стрибай на ворогів, проходь п'ять світів і врятуй Васька із замку.</p><p>Керування: ◀ ▶ — рух, ⬆ — стрибок. На комп'ютері також працюють стрілки, WASD і пробіл.</p><button id="start">ПОЧАТИ ГРУ</button></div></div>
 <script>
 (()=>{
 'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
-let W=960,H=540,scale=1,cam=0,level=1,lives=3,coins=0,mushrooms=0,running=false,won=false;
-let keys={left:false,right:false},player,platforms=[],items=[],enemies=[],goal=0,world=0,frame=0;
-function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(innerWidth*dpr);canvas.height=Math.floor(innerHeight*dpr);W=canvas.width;H=canvas.height;ctx.setTransform(1,0,0,1,0,0);scale=H/540}
+let W=960,H=540,dpr=1,cam=0,level=1,lives=3,coins=0,mushrooms=0,running=false,frame=0;
+let keys={left:false,right:false},player,platforms=[],items=[],enemies=[],goal=0,world=0,particles=[],shake=0,levelBanner=0;
+const lengths=[1900,2150,2400,2650,2920];
+const themes=[
+ {sky1:'#5bc9ff',sky2:'#e4fbff',far:'#9bd9df',hill:'#63bb75',ground:'#398e50',top:'#83df68',soil:'#9b5a36',accent:'#ffdc72',name:'ЗЕЛЕНА ДОЛИНА'},
+ {sky1:'#ffb76a',sky2:'#ffe5ae',far:'#d6a1a0',hill:'#a66c74',ground:'#735044',top:'#d8a45b',soil:'#75432f',accent:'#ffe18a',name:'ЗАХІДНЕ КОРОЛІВСТВО'},
+ {sky1:'#554d9c',sky2:'#b58ad0',far:'#7771ad',hill:'#4c568e',ground:'#343f72',top:'#7385bf',soil:'#4c416e',accent:'#c8f4ff',name:'КРИЖАНІ ПЕЧЕРИ'},
+ {sky1:'#f47b57',sky2:'#ffd08a',far:'#c97b62',hill:'#8e514a',ground:'#67433b',top:'#d08a54',soil:'#754536',accent:'#ffed9a',name:'ВОГНЯНІ ГОРИ'},
+ {sky1:'#243b76',sky2:'#8268a8',far:'#59527e',hill:'#45405f',ground:'#34304c',top:'#77708e',soil:'#4b3d50',accent:'#ffe68b',name:'ЗАМОК ТЕМРЯВИ'}
+];
+function resize(){dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(innerWidth*dpr);canvas.height=Math.floor(innerHeight*dpr);W=canvas.width;H=canvas.height}
 addEventListener('resize',resize);resize();
-const levelLength=[1800,2050,2300,2550,2850];
+function rnd(n){return Math.abs(Math.sin(n*127.1+level*311.7)*43758.5453)%1}
 function makeLevel(n){
- world=levelLength[n-1];cam=0;platforms=[{x:0,y:460,w:world,h:100}];items=[];enemies=[];
- // Platforms, collectible rows, and enemies are generated deterministically for each stage.
- for(let x=260;x<world-180;x+=260+(n*9)%70){
-   const y=350-((Math.floor(x/260)+n)%3)*48;
-   platforms.push({x,y,w:105+(n%2)*25,h:18});
-   for(let j=0;j<3;j++)items.push({x:x+22+j*25,y:y-30,type:'coin',got:false});
-   if(Math.floor(x/260)%3===1)items.push({x:x+55,y:y-34,type:'mushroom',got:false});
-   if(x>420)enemies.push({x:x+130,y:428,w:34,h:30,vx:(n%2?1:-1)*(1+n*.13),min:x+100,max:x+225,alive:true});
+ level=n;world=lengths[n-1];cam=0;platforms=[{x:0,y:460,w:world,h:100,kind:'ground'}];items=[];enemies=[];particles=[];
+ for(let x=245;x<world-210;x+=245+(n*13)%65){
+  const idx=Math.floor(x/245),y=352-((idx+n)%3)*47;
+  platforms.push({x,y,w:112+(n%2)*22,h:19,kind:'brick'});
+  for(let j=0;j<3;j++)items.push({x:x+24+j*29,y:y-31-(j===1?12:0),type:'coin',got:false,phase:rnd(x+j)});
+  if(idx%3===1||idx%5===0)items.push({x:x+57,y:y-39,type:'mushroom',got:false,phase:rnd(x+8)});
+  if(idx%3!==0&&x>430)enemies.push({x:x+128,y:427,w:38,h:33,vx:(idx%2?1:-1)*(1+n*.12),min:x+100,max:x+220,alive:true,boss:false});
  }
- for(let x=150;x<world-150;x+=330)items.push({x,y:414,type:'coin',got:false});
- goal=world-100;
- player={x:55,y:390,w:34,h:48,vx:0,vy:0,onGround:false,inv:0};
- updateHud();
+ for(let x=130;x<world-170;x+=315)items.push({x,y:414,type:'coin',got:false,phase:rnd(x)});
+ // A tougher guardian guards the final approach in the last world.
+ if(n===5)enemies.push({x:world-350,y:417,w:54,h:43,vx:1.55,min:world-430,max:world-245,alive:true,boss:true,hp:2});
+ goal=world-112;
+ player={x:55,y:390,w:34,h:48,vx:0,vy:0,onGround:false,inv:0,power:0,face:1,walk:0};
+ levelBanner=110;updateHud();draw();
 }
 function updateHud(){$('lives').textContent=lives;$('coins').textContent=coins;$('mushrooms').textContent=mushrooms;$('level').textContent=level}
-function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
-function draw(){
- const sx=W/960,sy=H/540;ctx.setTransform(sx,0,0,sy,0,0);
- const cw=960,ch=540;ctx.clearRect(0,0,cw,ch);
- const sky=ctx.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#65cfff');sky.addColorStop(1,'#d6f7ff');ctx.fillStyle=sky;ctx.fillRect(0,0,cw,ch);
- // clouds and distant hills
- for(let i=0;i<8;i++){let x=((i*180-cam*.25)%1100+1100)%1100-70;ctx.fillStyle='#ffffffcc';ctx.beginPath();ctx.arc(x,90+(i%3)*35,22,0,7);ctx.arc(x+25,82+(i%3)*35,28,0,7);ctx.arc(x+52,94+(i%3)*35,20,0,7);ctx.fill()}
- ctx.save();ctx.translate(-cam,0);
- for(let x=0;x<world;x+=180){rect(x,430,180,110,'#54b957');rect(x,430,180,9,'#278c48')}
- platforms.forEach(p=>{rect(p.x,p.y,p.w,p.h,'#a65b32');rect(p.x,p.y,p.w,6,'#f5c36b')});
- items.forEach(it=>{if(it.got)return;if(it.type==='coin'){ctx.fillStyle='#ffd83d';ctx.beginPath();ctx.arc(it.x,it.y,10,0,7);ctx.fill();ctx.strokeStyle='#e59c16';ctx.lineWidth=3;ctx.stroke()}else{rect(it.x-9,it.y-12,18,22,'#f04d55');rect(it.x-9,it.y-12,18,7,'#fff');rect(it.x-5,it.y-2,4,5,'#fff')}});
- enemies.forEach(e=>{if(!e.alive)return;rect(e.x,e.y,e.w,e.h,'#8b4a31');rect(e.x+5,e.y+7,7,7,'white');rect(e.x+21,e.y+7,7,7,'white');rect(e.x+7,e.y+9,3,4,'#222');rect(e.x+23,e.y+9,3,4,'#222')});
- // castle and Vaska
- rect(goal,340,82,120,'#8b91a8');rect(goal+25,300,32,40,'#737b99');rect(goal+35,385,20,75,'#513c50');rect(goal+10,320,62,12,'#e9d58b');
- rect(goal+100,405,34,38,'#c68b55');rect(goal+106,414,6,6,'#222');rect(goal+122,414,6,6,'#222');ctx.fillStyle='#f2d6aa';ctx.beginPath();ctx.arc(goal+117,400,14,0,7);ctx.fill();
- // Marika
- if(player.inv%10<6){rect(player.x,player.y+12,player.w,player.h-12,'#e94e57');rect(player.x+4,player.y,26,18,'#ffd0a0');rect(player.x+1,player.y-5,32,9,'#633a9b');rect(player.x+4,player.y+39,10,9,'#25345f');rect(player.x+22,player.y+39,10,9,'#25345f');rect(player.x+22,player.y+5,4,4,'#222')}
+function rr(x,y,w,h,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function line(x1,y1,x2,y2,c,w=2){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+function drawCloud(x,y,s=1){ctx.fillStyle='#ffffffd9';ctx.beginPath();ctx.arc(x,y,18*s,0,7);ctx.arc(x+20*s,y-10*s,23*s,0,7);ctx.arc(x+45*s,y,18*s,0,7);ctx.fill()}
+function drawBackground(t){
+ const th=themes[level-1],g=ctx.createLinearGradient(0,0,0,540);g.addColorStop(0,th.sky1);g.addColorStop(1,th.sky2);ctx.fillStyle=g;ctx.fillRect(0,0,960,540);
+ // Sun/moon, drifting clouds and distant layered hills.
+ circle(790,90,36,level===5?'#fff0b7':'#fff5bd');circle(778,78,36,th.sky1+'55');
+ for(let i=0;i<7;i++){let x=((i*185-cam*.18+t*.22)%1120+1120)%1120-70;drawCloud(x,76+(i%3)*38,.75+(i%2)*.25)}
+ ctx.save();ctx.translate(-(cam*.30%1200),0);
+ for(let i=-1;i<5;i++){let x=i*300;ctx.fillStyle=th.far;ctx.beginPath();ctx.moveTo(x,440);ctx.quadraticCurveTo(x+85,230+(i%2)*35,x+180,440);ctx.quadraticCurveTo(x+245,300,x+340,440);ctx.fill()}
  ctx.restore();
- // Progress bar
- rect(18,510,924,8,'#ffffff88');rect(18,510,924*Math.min(1,player.x/goal),8,'#ffcf45');
+ ctx.save();ctx.translate(-cam*.55,0);
+ for(let i=-1;i<9;i++){let x=i*180;ctx.fillStyle=th.hill;ctx.beginPath();ctx.moveTo(x,460);ctx.quadraticCurveTo(x+75,330,x+155,460);ctx.fill();
+  if(level!==3){rr(x+72,360,15,70,6,level===5?'#38354f':'#397b4c');circle(x+79,347,32,level===5?'#4a4669':'#2d9a62');circle(x+56,365,23,level===5?'#555071':'#48ad66');}
+ }
+ ctx.restore();
+}
+function drawTerrain(){
+ const th=themes[level-1];
+ for(let x=0;x<world;x+=160){rr(x,430,162,120,0,th.ground);rr(x,430,162,11,0,th.top);
+  for(let k=0;k<5;k++){let xx=x+12+k*30;rr(xx,450+(k%2)*22,18,5,2,th.soil)}
+  for(let k=0;k<4;k++){let xx=x+15+k*42;line(xx,429,xx+5,420,th.accent,2)}
+ }
+}
+function drawPlatform(p){
+ const th=themes[level-1];rr(p.x,p.y,p.w,p.h,5,th.soil);rr(p.x,p.y,p.w,7,3,th.accent);
+ for(let x=p.x+8;x<p.x+p.w-8;x+=25){line(x,p.y+9,x+9,p.y+p.h-2,'#542f2a',2);line(x+9,p.y+11,x+22,p.y+11,'#d78d4d',1)}
+}
+function drawCoin(it,t){let bob=Math.sin(t*.09+it.phase*8)*4;ctx.save();ctx.translate(it.x,it.y+bob);ctx.scale(.65+Math.abs(Math.sin(t*.12+it.phase*4))*.35,1);circle(0,0,11,'#c87916');circle(0,0,8,'#ffdf43');rr(-2,-6,4,12,2,'#fff3a0');ctx.restore()}
+function drawMushroom(it,t){let bob=Math.sin(t*.1+it.phase*8)*3,x=it.x,y=it.y+bob;rr(x-9,y-3,18,16,5,'#fff0d2');ctx.fillStyle='#ed465b';ctx.beginPath();ctx.arc(x,y-4,12,Math.PI,0);ctx.lineTo(x+12,y-4);ctx.lineTo(x-12,y-4);ctx.fill();circle(x-5,y-8,3,'#fff');circle(x+4,y-10,2.5,'#fff');}
+function drawEnemy(e,t){
+ if(!e.alive)return;let bob=Math.sin(t*.16+e.x*.03)*2,x=e.x,y=e.y+bob;
+ rr(x+2,y+9,e.w-4,e.h-9,10,e.boss?'#6c315c':'#87452e');rr(x,y+18,e.w,e.h-18,9,e.boss?'#492744':'#653323');
+ circle(x+11,y+14,7,'#fff');circle(x+e.w-11,y+14,7,'#fff');circle(x+12,y+15,3,'#1b2035');circle(x+e.w-10,y+15,3,'#1b2035');
+ line(x+10,y+e.h-3,x+5,y+e.h+2,'#30233a',4);line(x+e.w-10,y+e.h-3,x+e.w-5,y+e.h+2,'#30233a',4);
+ if(e.boss){rr(x+8,y-8,e.w-16,9,4,'#f3c64e');circle(x+e.w/2,y-12,6,'#f5e8a0')}
+}
+function drawMarika(t){
+ const p=player;if(p.inv>0&&Math.floor(t/5)%2===0)return;
+ const x=p.x,y=p.y,w=p.w,h=p.h,step=Math.sin(p.walk*.22)*4,dir=p.face;
+ ctx.save();ctx.translate(x+w/2,y);ctx.scale(dir,1);
+ // legs and shiny boots
+ rr(-12,h-14+step,10,14,4,'#28375e');rr(3,h-14-step,11,14,4,'#28375e');rr(-14,h-5+step,14,7,3,'#e7b84b');rr(2,h-5-step,15,7,3,'#e7b84b');
+ // red dress/tunic, belt and sleeves
+ rr(-15,20,30,22,7,p.power>0?'#ffcf49':'#e74755');rr(-17,22,8,15,4,'#f5b18d');rr(9,22,8,15,4,'#f5b18d');rr(-13,38,26,5,2,'#ffd65d');circle(0,40,3,'#fff1a8');
+ // neck, face, hair
+ rr(-5,14,10,9,3,'#f1b68d');circle(0,10,15,'#f4c19c');circle(-13,8,6,'#6b3c2c');circle(12,6,7,'#6b3c2c');
+ // hair cap and long side locks
+ ctx.fillStyle='#5a352d';ctx.beginPath();ctx.arc(0,5,16,Math.PI,Math.PI*2);ctx.lineTo(15,13);ctx.quadraticCurveTo(9,20,8,17);ctx.lineTo(-12,17);ctx.quadraticCurveTo(-17,10,-15,5);ctx.fill();
+ rr(-15,5,30,6,3,'#f3ca45');rr(-9,-1,18,5,3,'#f7dc72');
+ circle(-5,10,2,'#25243a');circle(6,10,2,'#25243a');line(-2,17,4,17,'#a84e4a',2);
+ // arms swing with gait
+ line(-13,25,-20,31+step,'#f1b68d',6);line(13,25,20,31-step,'#f1b68d',6);
+ ctx.restore();
+}
+function drawCastle(){
+ const x=goal;rr(x,335,104,126,7,'#8d91b5');rr(x+13,310,25,45,3,'#747ba5');rr(x+66,310,25,45,3,'#747ba5');
+ // crenellations and roof flags
+ for(let i=0;i<5;i++)rr(x+5+i*20,326,13,13,2,'#aeb2cf');
+ rr(x+42,383,23,78,10,'#3d3457');rr(x+45,392,17,25,5,'#ffd46a');
+ for(let i=0;i<3;i++){rr(x+16+i*36,357,18,24,8,'#46517d');rr(x+20+i*36,360,10,17,5,'#b8eaff')}
+ line(x+26,310,x+26,278,'#4d3455',3);ctx.fillStyle='#ed5361';ctx.beginPath();ctx.moveTo(x+27,279);ctx.lineTo(x+53,288);ctx.lineTo(x+27,297);ctx.fill();
+ // Vaska waiting by the gate
+ const vx=x+133,vy=420+Math.sin(frame*.08)*2;
+ rr(vx-15,vy-4,30,28,8,'#a66a43');circle(vx,vy-12,14,'#e7bd91');circle(vx-5,vy-13,2.5,'#2a2638');circle(vx+5,vy-13,2.5,'#2a2638');rr(vx-11,vy-27,22,6,3,'#5b3e31');rr(vx-13,vy+20,10,7,3,'#4c3d5e');rr(vx+3,vy+20,10,7,3,'#4c3d5e');
+ if(level===5){circle(vx,vy-43,7,'#ffe36e');for(let i=0;i<8;i++){let a=i*Math.PI/4;line(vx+Math.cos(a)*10,vy-43+Math.sin(a)*10,vx+Math.cos(a)*17,vy-43+Math.sin(a)*17,'#ffe36e',2)}}
+}
+function draw(){
+ const sx=W/960,sy=H/540;ctx.setTransform(sx,0,0,sy,0,0);ctx.clearRect(0,0,960,540);
+ drawBackground(frame);ctx.save();if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85}
+ ctx.save();ctx.translate(-cam,0);drawTerrain();platforms.slice(1).forEach(drawPlatform);
+ items.forEach(it=>{if(!it.got){if(it.type==='coin')drawCoin(it,frame);else drawMushroom(it,frame)}});
+ enemies.forEach(e=>drawEnemy(e,frame));drawCastle();drawMarika(frame);
+ // little grass tufts and decorative crystals
+ for(let x=120;x<world;x+=390){if(level===3){for(let k=0;k<3;k++){let xx=x+k*10;ctx.fillStyle='#b8f5ff';ctx.beginPath();ctx.moveTo(xx,430);ctx.lineTo(xx+6,400);ctx.lineTo(xx+12,430);ctx.fill()}}else{line(x,430,x-5,420,'#b2e875',3);line(x+5,430,x+11,417,'#b2e875',3)}}
+ ctx.restore();ctx.restore();
+ // progress and stage banner
+ rr(18,508,924,8,4,'#ffffff70');rr(18,508,924*Math.min(1,player.x/goal),8,4,'#ffd447');
+ if(levelBanner>0){ctx.globalAlpha=Math.min(1,levelBanner/20);rr(315,115,330,58,18,'#152447d9');ctx.fillStyle='#fff';ctx.font='900 22px system-ui';ctx.textAlign='center';ctx.fillText(themes[level-1].name,480,151);ctx.globalAlpha=1}
  ctx.setTransform(1,0,0,1,0,0);
 }
 function overlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
-function hurt(){if(player.inv>0)return;lives--;updateHud();player.inv=90;player.vx=-4;player.vy=-7;if(lives<=0){end('Игра окончена','Маріка, попробуй ещё раз!');}}
+function burst(x,y,color,count=9){for(let i=0;i<count;i++){let a=Math.PI*2*i/count,s=1+rnd(i+frame)*3;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,life:30,color})}}
+function hurt(){if(player.inv>0)return;lives--;updateHud();player.inv=100;player.vx=-4;player.vy=-7;shake=12;burst(player.x+16,player.y+20,'#ff6974');if(lives<=0)end('ГРУ завершено','Маріко, не здавайся! Спробуй ще раз.');}
 function update(){
  if(!running)return;frame++;
- const speed=4.1;player.vx=(keys.right?speed:0)-(keys.left?speed:0);
- player.x+=player.vx;player.x=Math.max(0,Math.min(world-player.w,player.x));
- player.vy+=.58;player.y+=player.vy;player.onGround=false;
- for(const p of platforms){if(player.x+player.w>p.x&&player.x<p.x+p.w&&player.y+player.h>=p.y&&player.y+player.h-player.vy<=p.y+8&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.onGround=true}}
- if(player.y>600)hurt();
- if(player.inv>0)player.inv--;
- enemies.forEach(e=>{if(!e.alive)return;e.x+=e.vx;if(e.x<e.min||e.x>e.max)e.vx*=-1;if(overlap(player,e)){if(player.vy>1&&player.y+player.h<e.y+18){e.alive=false;player.vy=-9}else hurt()}});
- items.forEach(it=>{if(it.got)return;const box={x:it.x-10,y:it.y-12,w:20,h:24};if(overlap(player,box)){it.got=true;if(it.type==='coin')coins++;else mushrooms++;updateHud()}});
- if(player.x>=goal-8){if(level<5){level++;makeLevel(level);player.x=55}else{running=false;won=true;end('Ваську спасено! 🎉','Маріка пройшла всі 5 рівнів! Монет собрано: '+coins+'.')}} 
- cam=Math.max(0,Math.min(world-960,player.x-350));draw();requestAnimationFrame(update);
+ const speed=4.25;player.vx=(keys.right?speed:0)-(keys.left?speed:0);if(player.vx)player.face=Math.sign(player.vx);
+ player.x+=player.vx;player.x=Math.max(0,Math.min(world-player.w,player.x));if(player.vx)player.walk++;
+ player.vy=Math.min(player.vy+.58,14);let oldY=player.y;player.y+=player.vy;player.onGround=false;
+ for(const p of platforms){if(player.x+player.w>p.x&&player.x<p.x+p.w&&oldY+player.h<=p.y+5&&player.y+player.h>=p.y&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.onGround=true}}
+ if(player.y>590)hurt();if(player.inv>0)player.inv--;if(player.power>0)player.power--;
+ enemies.forEach(e=>{if(!e.alive)return;e.x+=e.vx;if(e.x<e.min||e.x>e.max)e.vx*=-1;if(overlap(player,e)){if(player.vy>1&&player.y+player.h<e.y+e.h*.72){if(e.boss&&e.hp>1){e.hp--;player.vy=-10;burst(e.x+e.w/2,e.y,'#ffe36e',12)}else{e.alive=false;player.vy=-10;burst(e.x+e.w/2,e.y,'#b87952',12)}}else hurt()}});
+ items.forEach(it=>{if(it.got)return;const box={x:it.x-11,y:it.y-13,w:22,h:26};if(overlap(player,box)){it.got=true;if(it.type==='coin'){coins++;burst(it.x,it.y,'#ffdf43',5)}else{mushrooms++;player.power=600;player.vy=-7;burst(it.x,it.y,'#ff6974',12)}updateHud()}});
+ particles=particles.filter(p=>p.life-->0);particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.12;ctx.save();ctx.setTransform(W/960,0,0,H/540,0,0);circle(p.x-cam,p.y,3,p.color);ctx.restore()});
+ if(player.x>=goal-8){if(level<5){makeLevel(level+1)}else{running=false;end('ВАСЬКА ВРЯТОВАНИЙ! 🎉','Маріка перемогла! Усі 5 рівнів пройдено. Зібрано монет: '+coins+' та грибів: '+mushrooms+'.')}} 
+ cam=Math.max(0,Math.min(world-960,player.x-350));if(levelBanner>0)levelBanner--;draw();if(running)requestAnimationFrame(update);
 }
-function end(title,body){running=false;$('message').style.display='flex';$('message').innerHTML='<div class="panel"><h1>'+title+'</h1><p>'+body+'</p><button id="again">ИГРАТЬ СНОВА</button></div>';$('again').onclick=()=>{level=1;lives=3;coins=0;mushrooms=0;makeLevel(1);$('message').style.display='none';running=true;requestAnimationFrame(update)}}
-function start(){if(running)return;level=1;lives=3;coins=0;mushrooms=0;makeLevel(1);$('message').style.display='none';running=true;requestAnimationFrame(update)}
+function end(title,body){running=false;$('message').style.display='flex';$('message').innerHTML='<div class="panel"><h1>'+title+'</h1><p>'+body+'</p><button id="again">ГРАТИ ЩЕ РАЗ</button></div>';$('again').onclick=()=>{level=1;lives=3;coins=0;mushrooms=0;makeLevel(1);$('message').style.display='none';running=true;requestAnimationFrame(update)}}
+function start(){if(running)return;level=1;lives=3;coins=0;mushrooms=0;frame=0;makeLevel(1);$('message').style.display='none';running=true;requestAnimationFrame(update)}
 $('start').onclick=start;
-function bind(id,key){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,e=>{keys[key]=false}))}
+function bind(id,key){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>{keys[key]=false}))}
 bind('left','left');bind('right','right');
-const jump=$('jump');jump.addEventListener('pointerdown',e=>{e.preventDefault();if(running&&player.onGround){player.vy=-12;player.onGround=false}});
-addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if((e.key===' '||e.key==='ArrowUp'||e.key==='w')&&running&&player.onGround){player.vy=-12;player.onGround=false}});
-addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false});
+const jump=$('jump');jump.addEventListener('pointerdown',e=>{e.preventDefault();if(running&&player.onGround){player.vy=player.power>0?-14:-12;player.onGround=false;burst(player.x+17,player.y+player.h,'#fff2a6',4)}});
+addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keys.left=true;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keys.right=true;if((e.key===' '||e.key==='ArrowUp'||e.key==='w'||e.key==='W')&&running&&player.onGround){player.vy=player.power>0?-14:-12;player.onGround=false}});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keys.left=false;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keys.right=false});
+addEventListener('blur',()=>{keys.left=keys.right=false});
 makeLevel(1);draw();
 })();
 </script>
