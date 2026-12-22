@@ -1,1 +1,110 @@
-
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#162447">
+<title>СУПЕР МАРІКА</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#162447;font-family:system-ui,Arial;color:#fff;touch-action:none}
+#game{display:block;width:100vw;height:100dvh;background:linear-gradient(#75d7ff 0 68%,#6ecb68 68%);image-rendering:pixelated}
+#hud{position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:8px;z-index:2;font-weight:800;text-shadow:2px 2px #27304f;font-size:14px;pointer-events:none}
+.pill{background:#162447cc;border:2px solid #fff8;border-radius:12px;padding:6px 9px}
+#message{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#08152bcc;z-index:4;padding:20px}
+.panel{max-width:440px;width:100%;background:#21345f;border:3px solid #fff;border-radius:20px;padding:22px;text-align:center;box-shadow:0 8px 0 #101a36}
+h1{margin:0 0 8px;color:#ffe66d;font-size:clamp(27px,7vw,42px)}p{line-height:1.4}
+button{border:0;border-radius:14px;padding:13px 20px;background:#ffcc42;color:#192344;font-weight:900;font-size:17px}
+#controls{position:fixed;bottom:14px;left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;z-index:3;pointer-events:none}
+.pad{display:flex;gap:12px}.ctrl{pointer-events:auto;width:66px;height:66px;border-radius:18px;background:#17264dcc;color:white;border:2px solid #ffffff99;font-size:27px;touch-action:none;user-select:none}
+#jump{width:82px;height:82px;border-radius:50%;background:#e65a55}
+@media(min-width:800px){#controls{max-width:700px;margin:auto}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+ <div class="pill">❤️ <span id="lives">3</span>　🪙 <span id="coins">0</span></div>
+ <div class="pill">Уровень <span id="level">1</span>/5</div>
+ <div class="pill">🍄 <span id="mushrooms">0</span></div>
+</div>
+<div id="controls">
+ <div class="pad"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div>
+ <button class="ctrl" id="jump">⬆</button>
+</div>
+<div id="message"><div class="panel"><h1>СУПЕР МАРІКА</h1><p>Собирай монеты и грибы, обходи врагов и доберись до замка. Спаси Ваську!</p><p>Управление: ◀ ▶ и ⬆. На компьютере также работают стрелки и пробел.</p><button id="start">НАЧАТЬ ИГРУ</button></div></div>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+let W=960,H=540,scale=1,cam=0,level=1,lives=3,coins=0,mushrooms=0,running=false,won=false;
+let keys={left:false,right:false},player,platforms=[],items=[],enemies=[],goal=0,world=0,frame=0;
+function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(innerWidth*dpr);canvas.height=Math.floor(innerHeight*dpr);W=canvas.width;H=canvas.height;ctx.setTransform(1,0,0,1,0,0);scale=H/540}
+addEventListener('resize',resize);resize();
+const levelLength=[1800,2050,2300,2550,2850];
+function makeLevel(n){
+ world=levelLength[n-1];cam=0;platforms=[{x:0,y:460,w:world,h:100}];items=[];enemies=[];
+ // Platforms, collectible rows, and enemies are generated deterministically for each stage.
+ for(let x=260;x<world-180;x+=260+(n*9)%70){
+   const y=350-((Math.floor(x/260)+n)%3)*48;
+   platforms.push({x,y,w:105+(n%2)*25,h:18});
+   for(let j=0;j<3;j++)items.push({x:x+22+j*25,y:y-30,type:'coin',got:false});
+   if(Math.floor(x/260)%3===1)items.push({x:x+55,y:y-34,type:'mushroom',got:false});
+   if(x>420)enemies.push({x:x+130,y:428,w:34,h:30,vx:(n%2?1:-1)*(1+n*.13),min:x+100,max:x+225,alive:true});
+ }
+ for(let x=150;x<world-150;x+=330)items.push({x,y:414,type:'coin',got:false});
+ goal=world-100;
+ player={x:55,y:390,w:34,h:48,vx:0,vy:0,onGround:false,inv:0};
+ updateHud();
+}
+function updateHud(){$('lives').textContent=lives;$('coins').textContent=coins;$('mushrooms').textContent=mushrooms;$('level').textContent=level}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function draw(){
+ const sx=W/960,sy=H/540;ctx.setTransform(sx,0,0,sy,0,0);
+ const cw=960,ch=540;ctx.clearRect(0,0,cw,ch);
+ const sky=ctx.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#65cfff');sky.addColorStop(1,'#d6f7ff');ctx.fillStyle=sky;ctx.fillRect(0,0,cw,ch);
+ // clouds and distant hills
+ for(let i=0;i<8;i++){let x=((i*180-cam*.25)%1100+1100)%1100-70;ctx.fillStyle='#ffffffcc';ctx.beginPath();ctx.arc(x,90+(i%3)*35,22,0,7);ctx.arc(x+25,82+(i%3)*35,28,0,7);ctx.arc(x+52,94+(i%3)*35,20,0,7);ctx.fill()}
+ ctx.save();ctx.translate(-cam,0);
+ for(let x=0;x<world;x+=180){rect(x,430,180,110,'#54b957');rect(x,430,180,9,'#278c48')}
+ platforms.forEach(p=>{rect(p.x,p.y,p.w,p.h,'#a65b32');rect(p.x,p.y,p.w,6,'#f5c36b')});
+ items.forEach(it=>{if(it.got)return;if(it.type==='coin'){ctx.fillStyle='#ffd83d';ctx.beginPath();ctx.arc(it.x,it.y,10,0,7);ctx.fill();ctx.strokeStyle='#e59c16';ctx.lineWidth=3;ctx.stroke()}else{rect(it.x-9,it.y-12,18,22,'#f04d55');rect(it.x-9,it.y-12,18,7,'#fff');rect(it.x-5,it.y-2,4,5,'#fff')}});
+ enemies.forEach(e=>{if(!e.alive)return;rect(e.x,e.y,e.w,e.h,'#8b4a31');rect(e.x+5,e.y+7,7,7,'white');rect(e.x+21,e.y+7,7,7,'white');rect(e.x+7,e.y+9,3,4,'#222');rect(e.x+23,e.y+9,3,4,'#222')});
+ // castle and Vaska
+ rect(goal,340,82,120,'#8b91a8');rect(goal+25,300,32,40,'#737b99');rect(goal+35,385,20,75,'#513c50');rect(goal+10,320,62,12,'#e9d58b');
+ rect(goal+100,405,34,38,'#c68b55');rect(goal+106,414,6,6,'#222');rect(goal+122,414,6,6,'#222');ctx.fillStyle='#f2d6aa';ctx.beginPath();ctx.arc(goal+117,400,14,0,7);ctx.fill();
+ // Marika
+ if(player.inv%10<6){rect(player.x,player.y+12,player.w,player.h-12,'#e94e57');rect(player.x+4,player.y,26,18,'#ffd0a0');rect(player.x+1,player.y-5,32,9,'#633a9b');rect(player.x+4,player.y+39,10,9,'#25345f');rect(player.x+22,player.y+39,10,9,'#25345f');rect(player.x+22,player.y+5,4,4,'#222')}
+ ctx.restore();
+ // Progress bar
+ rect(18,510,924,8,'#ffffff88');rect(18,510,924*Math.min(1,player.x/goal),8,'#ffcf45');
+ ctx.setTransform(1,0,0,1,0,0);
+}
+function overlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function hurt(){if(player.inv>0)return;lives--;updateHud();player.inv=90;player.vx=-4;player.vy=-7;if(lives<=0){end('Игра окончена','Маріка, попробуй ещё раз!');}}
+function update(){
+ if(!running)return;frame++;
+ const speed=4.1;player.vx=(keys.right?speed:0)-(keys.left?speed:0);
+ player.x+=player.vx;player.x=Math.max(0,Math.min(world-player.w,player.x));
+ player.vy+=.58;player.y+=player.vy;player.onGround=false;
+ for(const p of platforms){if(player.x+player.w>p.x&&player.x<p.x+p.w&&player.y+player.h>=p.y&&player.y+player.h-player.vy<=p.y+8&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.onGround=true}}
+ if(player.y>600)hurt();
+ if(player.inv>0)player.inv--;
+ enemies.forEach(e=>{if(!e.alive)return;e.x+=e.vx;if(e.x<e.min||e.x>e.max)e.vx*=-1;if(overlap(player,e)){if(player.vy>1&&player.y+player.h<e.y+18){e.alive=false;player.vy=-9}else hurt()}});
+ items.forEach(it=>{if(it.got)return;const box={x:it.x-10,y:it.y-12,w:20,h:24};if(overlap(player,box)){it.got=true;if(it.type==='coin')coins++;else mushrooms++;updateHud()}});
+ if(player.x>=goal-8){if(level<5){level++;makeLevel(level);player.x=55}else{running=false;won=true;end('Ваську спасено! 🎉','Маріка пройшла всі 5 рівнів! Монет собрано: '+coins+'.')}} 
+ cam=Math.max(0,Math.min(world-960,player.x-350));draw();requestAnimationFrame(update);
+}
+function end(title,body){running=false;$('message').style.display='flex';$('message').innerHTML='<div class="panel"><h1>'+title+'</h1><p>'+body+'</p><button id="again">ИГРАТЬ СНОВА</button></div>';$('again').onclick=()=>{level=1;lives=3;coins=0;mushrooms=0;makeLevel(1);$('message').style.display='none';running=true;requestAnimationFrame(update)}}
+function start(){if(running)return;level=1;lives=3;coins=0;mushrooms=0;makeLevel(1);$('message').style.display='none';running=true;requestAnimationFrame(update)}
+$('start').onclick=start;
+function bind(id,key){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,e=>{keys[key]=false}))}
+bind('left','left');bind('right','right');
+const jump=$('jump');jump.addEventListener('pointerdown',e=>{e.preventDefault();if(running&&player.onGround){player.vy=-12;player.onGround=false}});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if((e.key===' '||e.key==='ArrowUp'||e.key==='w')&&running&&player.onGround){player.vy=-12;player.onGround=false}});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false});
+makeLevel(1);draw();
+})();
+</script>
+</body>
+</html>
